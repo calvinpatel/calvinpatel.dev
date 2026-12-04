@@ -7,5 +7,6 @@ intro: >-
   The neurons drifting behind the hero are real reconstructions from
   NeuroMorpho.Org, each shared under the
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. For this
-  site, each one was flattened to 2D and simplified.
+  site, each one was flattened to 2D and simplified. Seven of the ten are among
+  the 2,465 neurons [Dendrometer](/#projects) measures.
 ---

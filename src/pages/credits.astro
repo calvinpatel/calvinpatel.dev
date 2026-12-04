@@ -61,8 +61,9 @@ const licenseStart = (credit: string) => credit.lastIndexOf(', ') + 2;
     text-wrap: pretty;
   }
 
-  /* The intro's one link is the license, "CC BY 4.0", which never splits
-     either. Copy.astro prints it, so it carries no style scope, hence
+  /* The intro's license link, "CC BY 4.0", never splits either. Its other
+     link, "Dendrometer", is one word, so the rule changes nothing there.
+     Copy.astro prints the links, so they carry no style scope, hence
      :global. */
   .intro :global(a) {
     white-space: nowrap;
