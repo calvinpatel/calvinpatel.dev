@@ -6,6 +6,7 @@ hint: Hover a skill, a group, or a place to trace its path.
 
 # The diagram's right column, top to bottom.
 places:
+  - { id: dendrometer, label: Dendrometer }
   - { id: notepilot, label: NotePilot }
   - { id: coastal-pain, label: Coastal Pain }
   - { id: medical-school, label: Medical school }
@@ -17,12 +18,12 @@ places:
 groups:
   - name: Languages
     skills:
-      - { name: Python, places: [notepilot] }
+      - { name: Python, places: [notepilot, dendrometer] }
       - { name: MATLAB, places: [cedars-sinai, mehta-lab] }
       - { name: SQL, places: [notepilot] }
       - { name: JavaScript, places: [notepilot] }
-      - { name: TypeScript, places: [notepilot] }
-      - { name: HTML/CSS, places: [notepilot] }
+      - { name: TypeScript, places: [notepilot, dendrometer] }
+      - { name: HTML/CSS, places: [notepilot, dendrometer] }
 
   - name: AI / LLM
     skills:
@@ -37,41 +38,55 @@ groups:
 
   - name: Backend
     skills:
-      - { name: FastAPI, places: [notepilot] }
-      - { name: Pydantic, places: [notepilot] }
+      - { name: FastAPI, places: [notepilot, dendrometer] }
+      - { name: Pydantic, places: [notepilot, dendrometer] }
       - { name: PostgreSQL, places: [notepilot] }
       - { name: SQLAlchemy, places: [notepilot] }
       - { name: Alembic, places: [notepilot] }
       - { name: asyncio, places: [notepilot] }
-      - { name: REST, places: [notepilot] }
+      - { name: REST, places: [notepilot, dendrometer] }
       - { name: OAuth2/JWT, places: [notepilot] }
 
   - name: Frontend
     skills:
-      - { name: React, places: [notepilot] }
-      - { name: Vite, places: [notepilot] }
+      - { name: React, places: [notepilot, dendrometer] }
+      - { name: Vite, places: [notepilot, dendrometer] }
+      - name: Plotly.js
+        detail: "3D"
+        places: [dendrometer]
 
   - name: Testing and quality
     skills:
       - name: pytest
         detail: fixtures, mocking, TDD
-        places: [notepilot]
-      - { name: Vitest, places: [notepilot] }
-      - { name: "Type hints, mypy", places: [notepilot] }
+        places: [notepilot, dendrometer]
+      - name: Hypothesis
+        detail: property-based testing
+        places: [dendrometer]
+      - { name: Vitest, places: [notepilot, dendrometer] }
+      - { name: Type hints, places: [notepilot, dendrometer] }
+      - { name: mypy, places: [notepilot] }
 
   - name: Infrastructure and tools
     skills:
-      - { name: Docker, places: [notepilot] }
-      - { name: GitHub Actions CI, places: [notepilot] }
-      - { name: Git, places: [notepilot] }
+      - { name: Docker, places: [notepilot, dendrometer] }
+      - { name: GitHub Actions CI, places: [notepilot, dendrometer] }
+      - { name: Git, places: [notepilot, dendrometer] }
       - { name: Docker Compose, places: [notepilot] }
-      - { name: uv, places: [notepilot] }
+      - { name: uv, places: [notepilot, dendrometer] }
       - name: Google Cloud Run
         detail: Secret Manager, IAM
-        places: [notepilot]
+        places: [notepilot, dendrometer]
 
   - name: Scientific computing
     skills:
+      - name: NumPy
+        detail: morphometrics, Sholl analysis
+        places: [dendrometer]
+      - name: SciPy
+        detail: ANOVA with Bonferroni correction
+        places: [dendrometer]
+      - { name: pandas, places: [dendrometer] }
       - name: MATLAB signal analysis
         detail: burst detection, significance tests, raster plots
         places: [cedars-sinai]

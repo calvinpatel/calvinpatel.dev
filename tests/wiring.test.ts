@@ -23,7 +23,8 @@ import {
 } from '../src/lib/wiring.ts';
 import type { DesktopSizes, Fit, GroupSizes, Structure, Target } from '../src/lib/wiring.ts';
 
-// skills.md's shape: the seven places, and each skill's places, group by group.
+// skills.md's shape: the eight places, and each skill's places, group by group.
+const dm = 'dendrometer';
 const np = 'notepilot';
 const cp = 'coastal-pain';
 const ms = 'medical-school';
@@ -33,15 +34,15 @@ const yl = 'yang-lab';
 const ml = 'mehta-lab';
 const group = (...skills: string[][]) => ({ skills: skills.map((places) => ({ places })) });
 const STRUCTURE: Structure = {
-  places: [np, cp, ms, at, cs, yl, ml],
+  places: [dm, np, cp, ms, at, cs, yl, ml],
   groups: [
-    group([np], [cs, ml], [np], [np], [np], [np]), // Languages
+    group([np, dm], [cs, ml], [np], [np], [np, dm], [np, dm]), // Languages
     group([np], [np, cp], [np], [np]), // AI / LLM
-    group([np], [np], [np], [np], [np], [np], [np], [np]), // Backend
-    group([np], [np]), // Frontend
-    group([np], [np], [np]), // Testing and quality
-    group([np], [np], [np], [np], [np], [np]), // Infrastructure and tools
-    group([cs]), // Scientific computing
+    group([np, dm], [np, dm], [np], [np], [np], [np], [np, dm], [np]), // Backend
+    group([np, dm], [np, dm], [dm]), // Frontend
+    group([np, dm], [dm], [np, dm], [np, dm], [np]), // Testing and quality
+    group([np, dm], [np, dm], [np, dm], [np], [np, dm], [np, dm]), // Infrastructure and tools
+    group([dm], [dm], [dm], [cs]), // Scientific computing
     group([ml], [ml, cs], [yl]), // Neuroscience methods
     group([at, np, cp], [at], [ms, cp], [cp, np]), // Clinical
   ],
@@ -90,20 +91,20 @@ function expectedRows(row = 22, gap = 12) {
 }
 
 test("the counts match skills.md's", () => {
-  assert.deepEqual(desktopRows(STRUCTURE), { rows: 37, gaps: 8 });
-  assert.equal(desktopPlaceWires(STRUCTURE).length, 17);
+  assert.deepEqual(desktopRows(STRUCTURE), { rows: 43, gaps: 8 });
+  assert.equal(desktopPlaceWires(STRUCTURE).length, 23);
 
   const desktop = desktopLayout(STRUCTURE, 1192, DESKTOP_SIZES);
-  assert.equal(desktop.skills.length, 37);
+  assert.equal(desktop.skills.length, 43);
   assert.equal(desktop.groups.length, 9);
-  assert.equal(desktop.places.length, 7);
-  assert.equal(desktop.skillWires.length + desktop.placeWires.length, 54);
+  assert.equal(desktop.places.length, 8);
+  assert.equal(desktop.skillWires.length + desktop.placeWires.length, 66);
 
   const perGroup = GROUPS.map((g) => groupLayout(STRUCTURE, g, 350, GROUP_SIZES).wires.length);
-  assert.deepEqual(perGroup, [7, 5, 8, 2, 3, 6, 1, 4, 8]);
+  assert.deepEqual(perGroup, [10, 5, 11, 5, 8, 11, 4, 4, 8]);
   assert.equal(
     perGroup.reduce((a, b) => a + b),
-    44,
+    66,
   );
 });
 
@@ -122,10 +123,10 @@ test('desktop rows start 30px down, 22px apart, with 12px more between groups', 
   assert.equal(skills[0].dot.y, 30);
   assert.equal(skills[5].dot.y, 140); // the last of Languages
   assert.equal(skills[6].dot.y, 174); // the first of AI / LLM: a row and the gap further
-  assert.equal(skills.at(-1)!.dot.y, 918);
+  assert.equal(skills.at(-1)!.dot.y, 1050);
   // 40px of room below the last row.
-  assert.equal(height, 958);
-  assert.equal(places.at(-1)!.dot.y, 918);
+  assert.equal(height, 1090);
+  assert.equal(places.at(-1)!.dot.y, 1050);
 });
 
 test('desktop columns are fractions of the width', () => {
@@ -157,7 +158,8 @@ test("each group's dot is centered on its skills, with its label's baseline 12px
     rows.groups,
   );
   assert.equal(groups[0].dot.y, 85); // Languages: six skills, 30 to 140
-  assert.equal(groups[6].dot.y, rows.skills[29]); // Scientific computing: level with its one skill
+  assert.equal(groups[3].dot.y, rows.skills[19]); // Frontend: level with Vite, the middle of its three skills
+  assert.equal(groups[6].dot.y, 839); // Scientific computing: four skills, 806 to 872
   for (const group of groups) {
     assert.equal(group.label.x, group.dot.x);
     assert.equal(group.label.y, group.dot.y - 12);
@@ -165,10 +167,12 @@ test("each group's dot is centered on its skills, with its label's baseline 12px
 });
 
 test('places are spread evenly from the first skill row to the last', () => {
+  // Eight places over 1020px are 145.7px apart, so each moves to the nearest
+  // whole pixel.
   const { places } = desktopLayout(STRUCTURE, 1192, DESKTOP_SIZES);
   assert.deepEqual(
     places.map((place) => place.dot.y),
-    [30, 178, 326, 474, 622, 770, 918],
+    [30, 176, 321, 467, 613, 759, 904, 1050],
   );
 });
 
@@ -202,10 +206,14 @@ test('desktop wires leave and arrive at the offsets DESIGN.md gives', () => {
 });
 
 test('each group connects once to each place its skills use, in the order of the places', () => {
-  assert.deepEqual(groupPlaces(STRUCTURE, 0), [np, cs, ml]);
+  assert.deepEqual(groupPlaces(STRUCTURE, 0), [dm, np, cs, ml]);
+  // A skill lists NotePilot before Dendrometer; the place column's order decides.
+  assert.deepEqual(groupPlaces(STRUCTURE, 2), [dm, np]);
+  assert.deepEqual(groupPlaces(STRUCTURE, 6), [dm, cs]);
   assert.deepEqual(groupPlaces(STRUCTURE, 7), [cs, yl, ml]);
   assert.deepEqual(groupPlaces(STRUCTURE, 8), [np, cp, ms, at]);
-  assert.deepEqual(desktopPlaceWires(STRUCTURE).slice(0, 5), [
+  assert.deepEqual(desktopPlaceWires(STRUCTURE).slice(0, 6), [
+    { group: 0, place: dm },
     { group: 0, place: np },
     { group: 0, place: cs },
     { group: 0, place: ml },
@@ -233,13 +241,13 @@ test('a wire is one curve that leaves and arrives horizontally, bending at the m
 });
 
 test('a wire whose ends are level is flat', () => {
-  // Scientific computing has one skill, level with its group's dot: 29 rows
-  // and 6 group gaps down, at 30 + 29 × 22 + 6 × 12 = 740.
+  // Vite is the middle of Frontend's three skills, level with its group's
+  // dot: 19 rows and 3 group gaps down, at 30 + 19 × 22 + 3 × 12 = 484.
   const { skillWires } = desktopLayout(STRUCTURE, 1192, DESKTOP_SIZES);
-  const [c1, c2] = wireControls(skillWires[29]);
-  assert.equal(skillWires[29].from.y, skillWires[29].to.y);
+  const [c1, c2] = wireControls(skillWires[19]);
+  assert.equal(skillWires[19].from.y, skillWires[19].to.y);
   assert.equal(c1.y, c2.y);
-  assert.equal(wirePath(skillWires[29]), 'M266 740.5C409 740.5 409 740.5 552 740.5');
+  assert.equal(wirePath(skillWires[19]), 'M266 484.5C409 484.5 409 484.5 552 484.5');
 
   // On phones, at either row height: a skill and a place on the same row have
   // dots of different sizes, and the wire between them is still flat.
@@ -254,14 +262,16 @@ test('a wire whose ends are level is flat', () => {
         flat += 1;
       });
     }
-    assert.equal(flat, 5); // one each in AI / LLM, Testing and quality, and Scientific computing, and two in Clinical
+    // One each in Languages, AI / LLM, Backend, and Scientific computing, and
+    // two each in Infrastructure and tools and in Clinical.
+    assert.equal(flat, 8);
   }
 });
 
 test("a group's own diagram is its rows tall, with its skills and its places each centered", () => {
-  assert.deepEqual(GROUPS.map((g) => groupRows(STRUCTURE, g)), [6, 4, 8, 2, 3, 6, 1, 3, 4]);
+  assert.deepEqual(GROUPS.map((g) => groupRows(STRUCTURE, g)), [6, 4, 8, 3, 5, 6, 4, 3, 4]);
 
-  // Languages: six skills, three places.
+  // Languages: six skills, four places.
   const languages = groupLayout(STRUCTURE, 0, 350, GROUP_SIZES);
   assert.equal(languages.height, 132);
   assert.deepEqual(
@@ -270,15 +280,19 @@ test("a group's own diagram is its rows tall, with its skills and its places eac
   );
   assert.deepEqual(
     languages.places.map((place) => place.dot.y),
-    [44, 66, 88],
+    [33, 55, 77, 99],
   );
 
-  // Frontend: two skills, one place half way between them.
+  // Frontend: three skills, and two places half a row either side of the middle one.
   const frontend = groupLayout(STRUCTURE, 3, 350, GROUP_SIZES);
-  assert.equal(frontend.height, 44);
+  assert.equal(frontend.height, 66);
+  assert.deepEqual(
+    frontend.skills.map((skill) => skill.label.y),
+    [11, 33, 55],
+  );
   assert.deepEqual(
     frontend.places.map((place) => place.dot.y),
-    [22],
+    [22, 44],
   );
 
   // A group with more places than skills is as tall as its places.
@@ -429,9 +443,10 @@ test('every wire end is on a pixel center, and each row moves at most half a pix
 // --- Tracing -------------------------------------------------------------------
 
 // Skills are numbered down the whole diagram: Languages is 0 to 5, AI / LLM
-// 6 to 9, and Clinical 33 to 36. A place wire is its position in
-// desktopPlaceWires: Languages' three are 0 to 2, AI / LLM's two are 3 and 4,
-// and Clinical's four are 13 to 16.
+// 6 to 9, Scientific computing 32 to 35, and Clinical 39 to 42. A place wire
+// is its position in desktopPlaceWires: Languages' four are 0 to 3, AI / LLM's
+// two are 4 and 5, Scientific computing's two are 14 and 15, and Clinical's
+// four are 19 to 22. Where a group reaches Dendrometer, that wire is its first.
 const SKILLS = STRUCTURE.groups.flatMap((entry, g) => entry.skills.map((skill) => ({ group: g, places: skill.places })));
 
 test('a skill lights its wire, its group, and only the wires to the places it was used', () => {
@@ -441,17 +456,26 @@ test('a skill lights its wire, its group, and only the wires to the places it wa
     groups: [0],
     places: [cs, ml],
     skillWires: [1],
-    placeWires: [1, 2],
+    placeWires: [2, 3],
+  });
+  // NumPy: Scientific computing → Dendrometer, never Scientific computing →
+  // Cedars-Sinai, which is MATLAB signal analysis's.
+  assert.deepEqual(tracePath(STRUCTURE, { skill: 32 }), {
+    skills: [32],
+    groups: [6],
+    places: [dm],
+    skillWires: [32],
+    placeWires: [14],
   });
 });
 
 test('a group lights all its skills, all its wires out, and all its places', () => {
   assert.deepEqual(tracePath(STRUCTURE, { group: 8 }), {
-    skills: [33, 34, 35, 36],
+    skills: [39, 40, 41, 42],
     groups: [8],
     places: [np, cp, ms, at],
-    skillWires: [33, 34, 35, 36],
-    placeWires: [13, 14, 15, 16],
+    skillWires: [39, 40, 41, 42],
+    placeWires: [19, 20, 21, 22],
   });
 });
 
@@ -459,12 +483,30 @@ test("a place lights every skill used there, their groups, and only those groups
   // Coastal Pain: Prompt engineering, Clinical documentation, Clinical
   // knowledge, and PHI handling; AI / LLM and Clinical; their two wires to it.
   assert.deepEqual(tracePath(STRUCTURE, { place: cp }), {
-    skills: [7, 33, 35, 36],
+    skills: [7, 39, 41, 42],
     groups: [1, 8],
     places: [cp],
-    skillWires: [7, 33, 35, 36],
-    placeWires: [4, 14],
+    skillWires: [7, 39, 41, 42],
+    placeWires: [5, 20],
   });
+
+  // Dendrometer: its 21 skills, in six groups, and each of those groups' one
+  // wire to it. Python, TypeScript, HTML/CSS; FastAPI, Pydantic, REST; React,
+  // Vite, Plotly.js; pytest, Hypothesis, Vitest, Type hints; Docker, GitHub
+  // Actions CI, Git, uv, Google Cloud Run; NumPy, SciPy, pandas.
+  const used = [0, 4, 5, 10, 11, 16, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34];
+  assert.equal(used.length, 21);
+  assert.deepEqual(tracePath(STRUCTURE, { place: dm }), {
+    skills: used,
+    groups: [0, 2, 3, 4, 5, 6],
+    places: [dm],
+    skillWires: used,
+    placeWires: [0, 6, 8, 10, 12, 14],
+  });
+  // No wire to another place, and none from AI / LLM, Neuroscience methods, or Clinical.
+  const wires = desktopPlaceWires(STRUCTURE);
+  for (const i of tracePath(STRUCTURE, { place: dm }).placeWires) assert.equal(wires[i].place, dm);
+  assert.equal(wires.filter((wire) => wire.place === dm).length, 6);
 });
 
 test('every traced path is made of real connections', () => {
@@ -473,7 +515,7 @@ test('every traced path is made of real connections', () => {
     ...GROUPS.map((g) => ({ group: g })),
     ...STRUCTURE.places.map((place) => ({ place })),
   ];
-  assert.equal(targets.length, 53);
+  assert.equal(targets.length, 60);
   const placeWires = desktopPlaceWires(STRUCTURE);
 
   for (const target of targets) {
@@ -519,7 +561,7 @@ test('every traced path is made of real connections', () => {
 test("a skill's hover row runs from the left edge to its wire's start, one row tall", () => {
   const layout = desktopLayout(STRUCTURE, 1192, DESKTOP_SIZES);
   const { skills } = desktopTargets(layout, 1192, { row: 22, placeLine: 21 });
-  assert.equal(skills.length, 37);
+  assert.equal(skills.length, 43);
   skills.forEach((box, i) => {
     assert.equal(box.x, 0);
     assert.equal(box.width, layout.skillWires[i].from.x);
