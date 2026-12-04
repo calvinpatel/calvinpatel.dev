@@ -66,6 +66,41 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   }
 </div>
 
+<script>
+  // Dev only, and not in the built site. The results' column thresholds
+  // (37rem and 17.5rem, in the styles below) are worked out from the widest
+  // word in any result label, as a share of the label's font size. A wider
+  // word added to a project's results later would be broken mid-word at some
+  // widths without anything failing, so say so here.
+  if (import.meta.env.DEV) {
+    // "NeuroMorpho.Org's", in em of its label. The same number as in the
+    // styles' note; a hundredth of an em covers rounding.
+    const WIDEST_WORD_EM = 8.725;
+    const SLACK_EM = 0.01;
+
+    document.fonts.ready.then(() => {
+      for (const label of document.querySelectorAll<HTMLElement>('.projects .result-list .label')) {
+        const size = parseFloat(getComputedStyle(label).fontSize);
+        // Each word on one line, in the label's own font.
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position: absolute; visibility: hidden; white-space: nowrap';
+        label.append(probe);
+        for (const word of (label.textContent ?? '').split(/\s+/).filter(Boolean)) {
+          probe.textContent = word;
+          const em = probe.getBoundingClientRect().width / size;
+          if (em <= WIDEST_WORD_EM + SLACK_EM) continue;
+          console.warn(
+            `Projects: the result label word "${word}" is ${em.toFixed(3)}em wide, and the results' thresholds assume ` +
+              `no word wider than ${WIDEST_WORD_EM}em. Work out 37rem and 17.5rem again from this word and raise them ` +
+              'in Projects.astro, the header of tokens.css, and DESIGN.md (Breakpoints).',
+          );
+        }
+        probe.remove();
+      }
+    });
+  }
+</script>
+
 <style>
   .projects {
     /* Each divider puts a node on the center of the gutter between the status
@@ -118,6 +153,9 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   .body {
     grid-row: 2;
     grid-column: 2;
+    /* The row's text column. The results count their columns by its width
+       (see below). */
+    container-type: inline-size;
   }
 
   /* Running text avoids a one-word last line (DESIGN.md, Type). */
@@ -134,9 +172,49 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     line-height: var(--leading-snug);
   }
 
-  /* The results themselves are drawn by Results.astro. */
+  /* The results themselves are drawn by Results.astro. How many sit in a row
+     goes by the text column's width, in rem so enlarged text follows: as many
+     as leave each column wide enough for the widest word in any result label,
+     so no label word is ever broken (DESIGN.md, Breakpoints).
+
+     The widest word is "NeuroMorpho.Org's", 8.725em of its label. A label is
+     at most 0.9375rem (--step-text-5), so the word is at most 8.18rem
+     (130.9px at default text), and the gap between results is at most 1.25rem
+     (--space-s).
+
+       - Four across needs 4 × 8.18 + 3 × 1.25 = 36.47rem: 37rem (592px, a
+         1129px window, at default text), and only while the row is side by
+         side.
+       - Two across needs 2 × 8.18 + 1.25 = 17.61rem by the same sum. A text
+         column that narrow only comes in a narrow window, where the label and
+         the gap are near their smallest, so across every window width and
+         text size it never needs more than 16.59rem: 17.5rem (a 320px window
+         at default text).
+       - Narrower than that, one per row. That takes enlarged text.
+
+     A longer word in a result label means raising both numbers, here, in the
+     header of tokens.css, and in DESIGN.md. Container queries can't read
+     custom properties, so the numbers are written out, like the breakpoints.
+     In dev, the script below warns in the console when a label holds a wider
+     word. */
   .results {
+    --results-columns: 1;
+
     margin-top: var(--space-l);
+  }
+
+  @container (width >= 17.5rem) {
+    .results {
+      --results-columns: 2;
+    }
+  }
+
+  @media (width >= 900px) {
+    @container (width >= 37rem) {
+      .results {
+        --results-columns: 4;
+      }
+    }
   }
 
   .note {
@@ -177,7 +255,8 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   }
 
   @media (width < 900px) {
-    /* One column: status, name, description, results, links. */
+    /* One column: status, name, description, results, links. The results
+       are at most two across here (see .results above). */
     .project {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
@@ -197,10 +276,6 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
     .body {
       grid-row: 3;
       grid-column: 1;
-    }
-
-    .results {
-      --results-columns: 2;
     }
 
     /* The links run in a row. A tap-height box keeps its text where a plain

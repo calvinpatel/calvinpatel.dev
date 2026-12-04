@@ -29,6 +29,14 @@
      17.5rem below this (a 320px window at default text), the plain list
              shows instead of the diagrams
 
+   A Live project's results in Projects switch on the row's text column, in
+   rem, so the widest word in a result label fits at any text size:
+     37rem   four across at this width or more, and only while the row is
+             side by side, 900px and up (592px, a 1129px window, at default
+             text); below it, a 2×2 grid
+     17.5rem below this, one per row (a 320px window at default text is
+             exactly 17.5rem, so this takes enlarged text)
+
    Fluid sizes run from the 390px phone mocks to the 1440px desktop mocks.
    Steps written as a plain vw value keep the chosen mock's own formula. */
 

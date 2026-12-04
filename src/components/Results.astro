@@ -3,9 +3,10 @@
 // hairline. Projects shows them in a Live project's row, and a case study at
 // the top of its Results part. A value is a number, a percentage, or "N of M".
 //
-// Four across. A parent turns them into a 2×2 grid by setting
-// --results-columns to 2 at its own breakpoint, and sets the space around the
-// list through the class it passes.
+// Four across unless a parent says otherwise. A parent sets
+// --results-columns to 2 for a 2×2 grid at its own breakpoint, as the case
+// study does, or by its own width, as Projects does, where it can also be 1.
+// The parent sets the space around the list through the class it passes.
 import Copy from './Copy.astro';
 
 interface Props {
