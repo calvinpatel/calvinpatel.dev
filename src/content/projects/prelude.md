@@ -4,7 +4,7 @@
 # Each number is joined to its word by a non-breaking space (U+00A0), so the
 # two stay on one line (DESIGN.md, Type).
 name: Prelude
-order: 2
+order: 3
 status: Building now
 description: >-
   An AI intake system that gathers a patient's pain history before the visit,

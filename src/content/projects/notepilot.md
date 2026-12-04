@@ -5,7 +5,7 @@
 # Each number is joined to its word by a non-breaking space (U+00A0), so the
 # two stay on one line (DESIGN.md, Type).
 name: NotePilot
-order: 1
+order: 2
 status: Live
 description: >-
   A clinical SOAP-note summarizer that links every claim to the exact source
@@ -29,11 +29,13 @@ measurementNote: >-
 links:
   - label: Read the case study
     href: /projects/notepilot
-  - label: Live demo
-    href: https://notepilot-kuptj5n2ra-uw.a.run.app
   # spokenName: the link's name for a screen reader in the Projects section.
-  # Contact has a "GitHub" link too, and a list of the page's links can't tell
-  # two with one name apart.
+  # Dendrometer's row has a "Live demo" and a "GitHub" link too, and Contact
+  # has a "GitHub", and a list of the page's links can't tell two with one
+  # name apart.
+  - label: Live demo
+    spokenName: "Live demo: NotePilot"
+    href: https://notepilot-kuptj5n2ra-uw.a.run.app
   - label: GitHub
     spokenName: "GitHub: NotePilot's code"
     href: https://github.com/calvinpatel/notepilot

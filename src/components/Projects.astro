@@ -2,8 +2,10 @@
 // The Projects section: one row per file in src/content/projects/, in each
 // file's `order`, with a myelinated axon running through the section: its soma
 // under the heading, a divider after each project, and its terminal at the
-// end. A project with results (NotePilot) shows them large under its
-// description, which is set a step larger in the main text color.
+// end. A Live project, a finished one, shows its four results large under
+// its description, which is set a step larger in the main text color, with a
+// note on how they were measured (DESIGN.md, Sections: Projects). The schema
+// gives every Live project results and a note, and no other project either.
 //
 // A link with a spokenName carries it as its name for a screen reader: the
 // label on screen, then what tells it from a link of the same label
@@ -28,7 +30,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   {
     projects.map(({ id, data: project }, i) => (
       <>
-        <article class:list={['project', { featured: project.results }]} aria-labelledby={`project-${id}`}>
+        <article class:list={['project', { featured: project.status === 'Live' }]} aria-labelledby={`project-${id}`}>
           <h3 id={`project-${id}`}>
             <Copy text={project.name} />
           </h3>
