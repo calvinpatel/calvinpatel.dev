@@ -149,9 +149,17 @@ const about = defineCollection({
 
 // --- Projects ----------------------------------------------------------------
 
+// A result's value is a number ("576", "2,465"), a percentage ("100%"), or
+// "N of M" with a non-breaking space (U+00A0) on each side of "of", so the
+// value stays on one line (DESIGN.md, Type). Nothing else.
 const result = z
   .object({
-    value: z.string().regex(/^[\d,.]+%?$/, 'A result is a number, optionally followed by %.'),
+    value: z
+      .string()
+      .regex(
+        /^(?:[\d,.]+%?|\d+\u00a0of\u00a0\d+)$/,
+        'A result is a number, a percentage, or "N of M" (joined by non-breaking spaces).',
+      ),
     label: text,
   })
   .strict();
@@ -164,7 +172,7 @@ const projects = defineCollection({
       order: z.number().int().positive(), // row order in the Projects section
       status: z.enum(['Live', 'Building now', 'Up next']),
       description: inline,
-      results: z.array(result).length(4).optional(), // shown large; NotePilot only for now
+      results: z.array(result).length(4).optional(), // shown large in a Live project's row
       measurementNote: inline.optional(),
       // spokenName: what a screen reader calls the link in the Projects
       // section, where its label alone is shared with another link on the
@@ -186,6 +194,12 @@ const projects = defineCollection({
     .refine((p) => !p.results === !p.measurementNote, {
       message: 'Results need their measurement note, and the note needs results.',
       path: ['measurementNote'],
+    })
+    // A Live project is a finished one, and its row shows what it measured
+    // (DESIGN.md, Sections: Projects). No other row has a place for results.
+    .refine((p) => (p.status === 'Live') === Boolean(p.results), {
+      message: 'A Live project needs its four results, and only a Live project has them.',
+      path: ['results'],
     }),
 });
 
