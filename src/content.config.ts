@@ -235,6 +235,9 @@ const caseStudies = defineCollection({
             .strict(),
         )
         .min(1),
+      // A figure is rows of a phrase and its reading, over a caption. `reach`
+      // draws an ink bracket under each phrase, for a figure about how far a
+      // word reaches (NotePilot's comma figure). Off unless a figure asks.
       figures: z
         .record(
           slug,
@@ -242,6 +245,7 @@ const caseStudies = defineCollection({
             .object({
               rows: z.array(z.object({ phrase: text, reading: text }).strict()).min(1),
               caption: text,
+              reach: z.boolean().default(false),
             })
             .strict(),
         )

@@ -123,8 +123,11 @@ parts:
 
 # The comma diagram, beside the hard part's third paragraph on desktop and
 # right after it on phones. Wording from the chosen case study artboard.
+# `reach` draws the ink bracket under each phrase: this figure is about how
+# far a word reaches, and the bracket shows it.
 figures:
   comma:
+    reach: true
     rows:
       - phrase: Hold pressure, takes apixaban
         reading: '"Hold" reached past the comma. Read as apixaban stopped: wrong.'

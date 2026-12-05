@@ -7,7 +7,9 @@
 //
 // A paragraph's figure comes right after it in the page's source, which is
 // where it sits on phones. Where the content is wide enough, the grid moves
-// it into the margin beside that paragraph.
+// it into the margin beside that paragraph. A figure is rows of a phrase and
+// its reading, over a caption; its content file says which paragraph it
+// belongs to and whether its phrases carry the reach bracket.
 import type { CollectionEntry } from 'astro:content';
 
 import Axon from './Axon.astro';
@@ -88,7 +90,7 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
                   <Copy text={block.text} />
                 </p>
                 {figure && (
-                  <figure class="figure">
+                  <figure class:list={['figure', { reach: figure.reach }]}>
                     <dl>
                       {figure.rows.map((row) => (
                         <div>
@@ -258,7 +260,9 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
     line-height: var(--leading-label);
   }
 
-  /* Each row: a phrase from a chart, then how the checks read it. */
+  /* Each row: a phrase, then its reading in smaller, muted text. What the two
+     are is the figure's own: NotePilot's are a phrase from a chart and how
+     the checks read it, Dendrometer's a comparison and what it found. */
   dl {
     display: grid;
     gap: var(--space-s);
@@ -272,11 +276,13 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
     line-height: var(--leading-snug);
   }
 
-  /* How far the phrase's first word reaches: an ink bracket under the words
-     it covers, a line with a short tick up at each end. It hangs clear of the
-     text so it can't pass for an underline, which on this site marks a link.
-     It is decoration: the reading under it says the same thing in words. */
-  dt::after {
+  /* Only for a figure whose content turns `reach` on (NotePilot's comma
+     figure). How far the phrase's first word reaches: an ink bracket under
+     the words it covers, a line with a short tick up at each end. It hangs
+     clear of the text so it can't pass for an underline, which on this site
+     marks a link. It is decoration: the reading under it says the same thing
+     in words. Without it, the reading sits right under its phrase. */
+  .reach dt::after {
     display: block;
     height: var(--space-3xs);
     margin-top: var(--space-3xs);
