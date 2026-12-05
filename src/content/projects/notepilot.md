@@ -27,12 +27,13 @@ measurementNote: >-
   tripwire, not an accuracy estimate.
 
 links:
-  - label: Read the case study
-    href: /projects/notepilot
   # spokenName: the link's name for a screen reader in the Projects section.
-  # Dendrometer's row has a "Live demo" and a "GitHub" link too, and Contact
-  # has a "GitHub", and a list of the page's links can't tell two with one
-  # name apart.
+  # Dendrometer's row has a "Read the case study", a "Live demo", and a
+  # "GitHub" link too, and Contact has a "GitHub", and a list of the page's
+  # links can't tell two with one name apart.
+  - label: Read the case study
+    spokenName: "Read the case study: NotePilot"
+    href: /projects/notepilot
   - label: Live demo
     spokenName: "Live demo: NotePilot"
     href: https://notepilot-kuptj5n2ra-uw.a.run.app

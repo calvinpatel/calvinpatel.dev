@@ -35,7 +35,7 @@ story:
     Today I'm the AI engineer at a pain management clinic, where I'm leading
     [Prelude](#projects), an AI intake system we're building with the clinic's
     physician. I also built [NotePilot](/projects/notepilot), a clinical note
-    summarizer with a safety eval harness, and [Dendrometer](#projects), a
+    summarizer with a safety eval harness, and [Dendrometer](/projects/dendrometer), a
     toolkit that measures neuron reconstructions like the ones I once traced by
     hand. I'm open to AI engineering roles where health or neuroscience meets
     software.

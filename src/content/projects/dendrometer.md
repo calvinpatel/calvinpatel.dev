@@ -35,9 +35,12 @@ measurementNote: >-
 
 links:
   # spokenName: the link's name for a screen reader in the Projects section.
-  # NotePilot's row has a "Live demo" and a "GitHub" link too, and Contact has
-  # a "GitHub", and a list of the page's links can't tell two with one name
-  # apart.
+  # NotePilot's row has a "Read the case study", a "Live demo", and a "GitHub"
+  # link too, and Contact has a "GitHub", and a list of the page's links can't
+  # tell two with one name apart.
+  - label: Read the case study
+    spokenName: "Read the case study: Dendrometer"
+    href: /projects/dendrometer
   - label: Live demo
     spokenName: "Live demo: Dendrometer"
     href: https://dendrometer.calvinpatel.dev
