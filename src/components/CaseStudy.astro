@@ -7,9 +7,10 @@
 //
 // A paragraph's figure comes right after it in the page's source, which is
 // where it sits on phones. Where the content is wide enough, the grid moves
-// it into the margin beside that paragraph. A figure is rows of a phrase and
-// its reading, over a caption; its content file says which paragraph it
-// belongs to and whether its phrases carry the reach bracket.
+// it into the margin beside that paragraph, and the blocks after the
+// paragraph sit beside it too. A figure is rows of a phrase and its reading,
+// over a caption; its content file says which paragraph it belongs to and
+// whether its phrases carry the reach bracket.
 import type { CollectionEntry } from 'astro:content';
 
 import Axon from './Axon.astro';
@@ -25,6 +26,17 @@ const { study, project } = Astro.props;
 
 // The project's links, without the one that leads to this page.
 const links = project.links.filter((link) => link.href !== `/projects/${study.project}`);
+
+// How many rows of its part a figure runs beside while it sits in the margin:
+// its own paragraph's and every block's after it, to the end of the part, or
+// to the block before the next paragraph that has a figure. Each block, a
+// paragraph or a list, is one row of the part's grid.
+type Block = (typeof study.parts)[number]['blocks'][number];
+const hasFigure = (block: Block) => 'figure' in block && Boolean(block.figure);
+function figureRows(blocks: Block[], at: number): number {
+  const next = blocks.findIndex((block, i) => i > at && hasFigure(block));
+  return (next === -1 ? blocks.length : next) - at;
+}
 ---
 
 <article class="container page study">
@@ -75,7 +87,7 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
               <Results class="result-grid" results={project.results} />
             </div>
           )}
-          {part.blocks.map((block) => {
+          {part.blocks.map((block, at) => {
             if ('list' in block) {
               return (
                 <ul class="list">
@@ -94,7 +106,10 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
                   <Copy text={block.text} />
                 </p>
                 {figure && (
-                  <figure class:list={['figure', { reach: figure.reach }]}>
+                  <figure
+                    class:list={['figure', { reach: figure.reach }]}
+                    style={`--figure-rows: ${figureRows(part.blocks, at)}`}
+                  >
                     <dl>
                       {figure.rows.map((row) => (
                         <div>
@@ -378,10 +393,15 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
       max-width: none;
     }
 
-    /* The figure follows its paragraph in the source, so it lands on that
-       paragraph's row. Its top meets the first line's text rather than the
-       top of the line's box, half the line's extra height lower. */
+    /* The figure follows its paragraph in the source, so it starts on that
+       paragraph's row. It runs on beside the blocks after the paragraph, as
+       many rows as the markup counted (--figure-rows), so a figure taller
+       than its paragraph doesn't push the next block down. Where it is
+       taller than all of those blocks together, the grid shares the extra
+       space between their rows. Its top meets the first line's text rather
+       than the top of the line's box, half the line's extra height lower. */
     .figure {
+      grid-row: span var(--figure-rows);
       grid-column: 2;
       align-self: start;
       margin-block: calc((var(--leading-prose) - 1) / 2 * var(--step-text-3)) 0;
