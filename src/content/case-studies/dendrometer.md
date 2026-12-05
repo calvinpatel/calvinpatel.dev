@@ -5,6 +5,8 @@
 # Each number is joined to its word by a non-breaking space (U+00A0), so the
 # two stay on one line (DESIGN.md, Type). Nothing is joined to "D1", "D2", or
 # "3D", and a count followed by a verb ("1,395 match") stays plain.
+# "p value" is joined the same way, both times, so the letter stays with its
+# word.
 project: dendrometer
 lede: >-
   A Python toolkit that measures neuron reconstructions and checks its numbers
@@ -106,8 +108,8 @@ parts:
           The comparison is a one-way ANOVA of each feature by neuron type,
           with Bonferroni correction. Run on the lab's own table, the
           statistics match the paper's to three significant figures: all
-          1,395 published values, which are the F statistic, p-value, and
-          adjusted p-value for 31 features in 15 groups. The end-to-end run, on
+          1,395 published values, which are the F statistic, p value, and
+          adjusted p value for 31 features in 15 groups. The end-to-end run, on
           Dendrometer's own metrics for 1,870 neurons, agrees with the lab's
           values in direction and significance for all eight.
       - text: >-
