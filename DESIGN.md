@@ -178,7 +178,7 @@ Spacing inside sections follows the artboards, using the nearest token from this
 
 Media queries can't read custom properties, so these widths are written as numbers in the CSS and listed in tokens.css's header.
 
-- **Below 760px:** the hero stacks (text, then the brain at full width), Experience rows stack, and the case study results go from four across to a 2×2 grid.
+- **Below 760px:** the hero stacks (text, then the brain at full width), Experience rows stack, and the case study's results are never four across (see the results rule below).
 - **Below 900px:** Projects rows stack, the About photo moves under the opener, and the Contact figure turns to flow down onto the email.
 - **Below 1048px of content width:** the case study's comma figure leaves the margin and follows its paragraph, and the results narrow from 1048px to the reading column. This one is a container query on the page's content width, not on the window, so it doesn't depend on the scrollbar's width. 1048px is the reading column, the gap at its widest, and the figure: `--reading-max` + 48px + `--figure-width`.
 - **Skills, by its own content width in rem:** two container queries on the section's content width, not on the window. They are in rem so they follow enlarged text: the labels and the thresholds grow together, so a label that fits at default text fits at any text size.
@@ -190,7 +190,7 @@ Media queries can't read custom properties, so these widths are written as numbe
   - **17.5rem or more otherwise:** a 2×2 grid. At default text that is every window from 320 to 1128px.
   - **Below 17.5rem:** one per row. A 320px window at default text is exactly 17.5rem, so this takes enlarged text.
   - **Where the numbers come from.** The widest word is "NeuroMorpho.Org's", 8.725em of its label. A label is at most 0.9375rem (`--step-text-5`), so the word is at most 8.18rem (130.9px at default text), and the gap between results is at most 1.25rem (`--space-s`). Four across needs 4 × 8.18 + 3 × 1.25 = 36.47rem, rounded up to 37. Two across needs 2 × 8.18 + 1.25 = 17.61rem by the same sum, but a text column that narrow only comes in a narrow window, where the label and the gap are near their smallest: across every window width and text size it never needs more than 16.59rem, so 17.5rem holds. A longer word in a result label means raising both. In dev, Projects.astro's script warns in the console when a label holds a wider word.
-  - The case study's results keep their own two switches: below 760px, and below 1048px of content width.
+  - **The case study's results follow the same rule by their own width,** with the same two numbers, because the labels are the same ones: four across at 37rem or more in a window 760px or wider, a 2×2 grid from 17.5rem, and one per row below that. At default text that is four across from 760px up, where they are 680px or 1048px wide, and 2×2 below; enlarged text takes them to 2×2 on a desktop and one per row on a phone. How wide they are still switches at 1048px of content width.
 
 ## Components
 

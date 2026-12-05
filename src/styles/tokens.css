@@ -8,15 +8,16 @@
    Dark only for v1.
 
    Breakpoints (media queries can't read custom properties, so they're listed here):
-     760px  hero, Experience rows, and case study results change to their
-            phone layouts below this width
+     760px  the hero and Experience rows change to their phone layouts below
+            this width, and a case study's results are never four across
+            below it
      900px  Projects rows, About photo, and Contact figure stack below this
             width
 
    One switch is a container query on the case study's content width, so it
    doesn't depend on the scrollbar's width:
-     1048px the comma figure sits in the margin at this content width or
-            more, and the results span all 1048px: --reading-max +
+     1048px a case study's figure sits in the margin at this content width
+            or more, and the results span all 1048px: --reading-max +
             --space-l at its widest (48px) + --figure-width. Below it, the
             figure follows its paragraph and the results match the reading
             column.
@@ -36,6 +37,9 @@
              text); below it, a 2×2 grid
      17.5rem below this, one per row (a 320px window at default text is
              exactly 17.5rem, so this takes enlarged text)
+   A case study's results switch at the same two widths, measured on the
+   results' own box, and are four across only in a window 760px or wider. At
+   default text that is four across from 760px up and a 2×2 grid below.
 
    Fluid sizes run from the 390px phone mocks to the 1440px desktop mocks.
    Steps written as a plain vw value keep the chosen mock's own formula. */

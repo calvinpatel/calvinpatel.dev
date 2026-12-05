@@ -70,7 +70,11 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
           <h2>
             <Copy text={part.heading} />
           </h2>
-          {part.showResults && project.results && <Results class="results" results={project.results} />}
+          {part.showResults && project.results && (
+            <div class="results">
+              <Results class="result-grid" results={project.results} />
+            </div>
+          )}
           {part.blocks.map((block) => {
             if ('list' in block) {
               return (
@@ -242,9 +246,41 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
   }
 
   /* The results match the reading column until the figure moves into the
-     margin (see the end). */
+     margin (see the end). The list itself is drawn by Results.astro, and
+     counts its columns by this box's width. */
   .results {
+    container: results / inline-size;
     margin-block: var(--space-2xs) var(--space-xs);
+  }
+
+  /* How many results sit in a row goes by their own width, in rem so
+     enlarged text follows: as many as leave each column wide enough for the
+     widest word in any result label, so no label word is ever broken
+     (DESIGN.md, Breakpoints). It is the Projects row's rule with the same
+     two numbers, 37rem and 17.5rem, because the labels are the same ones;
+     Projects.astro works the numbers out, and warns in dev when a label
+     holds a wider word. Here four across also waits for a 760px window.
+
+     At default text nothing depends on the rem: from 760px up the results
+     are 680px or 1048px wide, so four across, and below it they are 280px or
+     more, so a 2×2 grid. Enlarged text takes them down a step: 2×2 on a
+     desktop, one per row on a phone. */
+  .result-grid {
+    --results-columns: 1;
+  }
+
+  @container results (width >= 17.5rem) {
+    .result-grid {
+      --results-columns: 2;
+    }
+  }
+
+  @media (width >= 760px) {
+    @container results (width >= 37rem) {
+      .result-grid {
+        --results-columns: 4;
+      }
+    }
   }
 
   /* --- The figure box (DESIGN.md, Components) ------------------------------ */
@@ -303,12 +339,6 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
 
   /* --- Breakpoints --------------------------------------------------------- */
 
-  @media (width < 760px) {
-    .results {
-      --results-columns: 2;
-    }
-  }
-
   /* Touch screens: every standalone link is a tap-height box, and the boxes
      touch instead of overlapping. */
   @media (pointer: coarse) {
@@ -341,8 +371,8 @@ const links = project.links.filter((link) => link.href !== `/projects/${study.pr
       grid-column: 1;
     }
 
-    /* Only here do the results run wider than the reading column: four
-       across, they end level with the figure's right edge. */
+    /* Only here do the results run wider than the reading column: they end
+       level with the figure's right edge. */
     .results {
       grid-column: 1 / -1;
       max-width: none;

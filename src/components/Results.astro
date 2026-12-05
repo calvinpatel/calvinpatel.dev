@@ -4,9 +4,10 @@
 // the top of its Results part. A value is a number, a percentage, or "N of M".
 //
 // Four across unless a parent says otherwise. A parent sets
-// --results-columns to 2 for a 2×2 grid at its own breakpoint, as the case
-// study does, or by its own width, as Projects does, where it can also be 1.
-// The parent sets the space around the list through the class it passes.
+// --results-columns by the width it gives the list, in rem, so no label word
+// is ever broken: 4, 2 for a 2×2 grid, or 1. Projects goes by its row's text
+// column and the case study by the results' own box. The parent sets the
+// space around the list through the class it passes.
 import Copy from './Copy.astro';
 
 interface Props {
